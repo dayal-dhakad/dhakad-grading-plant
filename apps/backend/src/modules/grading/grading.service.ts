@@ -251,6 +251,8 @@ export const createGradingEntry = async (input: CreateGradingEntryInput, userId:
         gradingEntryId: created.id,
         variables: {
           name: customer.name,
+          crop: created.crop.name,
+          weight: input.quantity,
           number: `GR-${String(created.entryNumber).padStart(6, '0')}`,
           amount: calculatedAmount.toFixed(2),
           paid: paidAmount.toFixed(2),
@@ -518,6 +520,8 @@ export const reviseGradingEntry = async (
         channels: ['WHATSAPP'],
         variables: {
           name: customer.name,
+          crop: updated.crop.name,
+          weight: input.quantity,
           number: `GR-${String(updated.entryNumber).padStart(6, '0')}`,
           amount: calculatedAmount.toFixed(2),
           paid: paidAmount.toFixed(2),

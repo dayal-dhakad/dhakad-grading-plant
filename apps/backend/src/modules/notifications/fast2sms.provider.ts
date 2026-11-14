@@ -10,9 +10,7 @@ const ResponseSchema = z
 const WalletResponseSchema = z
   .object({
     return: z.boolean(),
-    wallet: z
-      .union([z.number().finite(), z.string().regex(/^\d+(?:\.\d+)?$/)])
-      .optional(),
+    wallet: z.union([z.number().finite(), z.string().regex(/^\d+(?:\.\d+)?$/)]).optional(),
     sms_count: z.number().int().nonnegative().optional(),
   })
   .passthrough();
@@ -40,7 +38,7 @@ export const getFast2SmsWalletBalance = async () => {
 };
 
 const variableOrder: Partial<Record<string, string[]>> = {
-  GRADING_CREATED: ['name', 'number', 'amount', 'paid', 'due', 'receiptUrl'],
+  GRADING_CREATED: ['name', 'crop', 'weight', 'number', 'amount', 'paid', 'due', 'receiptUrl'],
   SEED_BILL_CREATED: ['name', 'number', 'amount', 'paid', 'due', 'receiptUrl'],
   DUE_REMINDER: ['name', 'amount'],
 };
