@@ -27,6 +27,7 @@ Frontend runs at `http://localhost:5173`; backend defaults to port 3000. Vite pr
 - `npm run db:seed`: idempotently load approved reference data
 - `npm run db:studio`: visually inspect the database
 - `npm run user:create-admin -w @dhakad/backend`: create the first administrator from bootstrap environment variables
+- `npm run user:reset-password -w @dhakad/backend`: set a new password for an existing user (production steps in `PRODUCTION-RUNBOOK.md`)
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`: verification
 - `npm run package -w @dhakad/desktop`: Windows installer
 

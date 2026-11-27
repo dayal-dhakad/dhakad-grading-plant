@@ -12,7 +12,8 @@
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
     "user:create-admin": "tsx prisma/create-admin.ts",
-    "user:create-staff": "tsx prisma/create-staff.ts"
+    "user:create-staff": "tsx prisma/create-staff.ts",
+    "user:reset-password": "tsx prisma/reset-password.ts"
   },
   "dependencies": {
     "@dhakad/shared": "*",

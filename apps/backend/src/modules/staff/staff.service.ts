@@ -150,3 +150,18 @@ export const setStaffStatus = async (id: string, isActive: boolean) => {
     return translate(error);
   }
 };
+// Admin recovery for a staff member who forgot their password; signs them out everywhere.
+export const resetStaffPassword = async (id: string, newPassword: string) => {
+  try {
+    await prisma.user.update({
+      where: { id, role: Role.STAFF },
+      data: {
+        passwordHash: await argon2.hash(newPassword, { type: argon2.argon2id }),
+        sessions: { updateMany: { where: { revokedAt: null }, data: { revokedAt: new Date() } } },
+      },
+      select: { id: true },
+    });
+  } catch (error) {
+    translate(error);
+  }
+};

@@ -1,5 +1,6 @@
 import {
   CreateStaffSchema,
+  ResetStaffPasswordSchema,
   StaffListResponseSchema,
   StaffResponseSchema,
   type CreateStaffInput,
@@ -45,6 +46,13 @@ export const staffApi = baseApi.injectEndpoints({
         { type: 'Staff', id: 'LIST' },
       ],
     }),
+    resetStaffPassword: builder.mutation<void, { id: string; newPassword: string }>({
+      query: ({ id, newPassword }) => ({
+        url: `/staff/${id}/password`,
+        method: 'POST',
+        body: ResetStaffPasswordSchema.parse({ newPassword }),
+      }),
+    }),
   }),
 });
 export const {
@@ -52,4 +60,5 @@ export const {
   useGetStaffQuery,
   useCreateStaffMutation,
   useSetStaffStatusMutation,
+  useResetStaffPasswordMutation,
 } = staffApi;

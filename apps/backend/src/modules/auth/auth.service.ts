@@ -4,6 +4,7 @@ import argon2 from 'argon2';
 import { env } from '../../config/env.js';
 import { prisma } from '../../shared/database/prisma.js';
 import { AppError } from '../../shared/errors/app-error.js';
+import type { ChangePasswordInput } from '@dhakad/shared';
 import type { LoginInput } from './auth.schemas.js';
 
 const DUMMY_PASSWORD_HASH =
@@ -54,4 +55,32 @@ export const logout = async (token: string | undefined) => {
     where: { tokenHash: hashToken(token), revokedAt: null },
     data: { revokedAt: new Date() },
   });
+};
+
+// Signs the user out of every other device but keeps the session that made the change.
+export const changePassword = async (
+  userId: string,
+  currentToken: string | undefined,
+  input: ChangePasswordInput,
+) => {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  const currentValid = await argon2
+    .verify(user.passwordHash, input.currentPassword)
+    .catch(() => false);
+  if (!currentValid)
+    throw new AppError(400, 'INVALID_CURRENT_PASSWORD', 'Current password is incorrect', [
+      { path: 'currentPassword', message: 'Current password is incorrect' },
+    ]);
+  const passwordHash = await argon2.hash(input.newPassword, { type: argon2.argon2id });
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+    prisma.session.updateMany({
+      where: {
+        userId,
+        revokedAt: null,
+        ...(currentToken ? { tokenHash: { not: hashToken(currentToken) } } : {}),
+      },
+      data: { revokedAt: new Date() },
+    }),
+  ]);
 };

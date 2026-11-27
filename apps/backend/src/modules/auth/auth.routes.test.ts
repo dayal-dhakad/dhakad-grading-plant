@@ -5,10 +5,12 @@ const mocks = vi.hoisted(() => ({
   login: vi.fn(),
   logout: vi.fn(),
   authenticate: vi.fn(),
+  changePassword: vi.fn(),
 }));
 vi.mock('./auth.service.js', () => ({ ...mocks, SESSION_COOKIE_NAME: 'dhakad_session' }));
 
 import { createApp } from '../../app.js';
+import { AppError } from '../../shared/errors/app-error.js';
 
 const user = {
   id: '4ea4f8dc-9f72-4fb3-99a4-fdfc40ced5ea',
@@ -60,5 +62,39 @@ describe('authentication routes', () => {
     expect(response.status).toBe(204);
     expect(mocks.logout).toHaveBeenCalledWith('secret-token');
     expect(response.headers['set-cookie']?.[0]).toContain('dhakad_session=;');
+  });
+  it('changes the signed-in user password and keeps the current session', async () => {
+    mocks.authenticate.mockResolvedValue(user);
+    mocks.changePassword.mockResolvedValue(undefined);
+    const input = { currentPassword: 'password123', newPassword: 'newpassword1' };
+    const response = await request(createApp())
+      .post('/api/v1/auth/change-password')
+      .set('Cookie', 'dhakad_session=secret-token')
+      .send(input);
+    expect(response.status).toBe(204);
+    expect(mocks.changePassword).toHaveBeenCalledWith(user.id, 'secret-token', input);
+  });
+  it('rejects a password change without a session', async () => {
+    mocks.authenticate.mockRejectedValue(
+      new AppError(401, 'AUTHENTICATION_REQUIRED', 'Authentication is required'),
+    );
+    const response = await request(createApp())
+      .post('/api/v1/auth/change-password')
+      .send({ currentPassword: 'password123', newPassword: 'newpassword1' });
+    expect(response.status).toBe(401);
+    expect(mocks.changePassword).not.toHaveBeenCalled();
+  });
+  it('rejects an unchanged or short new password', async () => {
+    mocks.authenticate.mockResolvedValue(user);
+    for (const newPassword of ['password123', 'short']) {
+      const response = await request(createApp())
+        .post('/api/v1/auth/change-password')
+        .set('Cookie', 'dhakad_session=secret-token')
+        .send({ currentPassword: 'password123', newPassword });
+      expect(response.status).toBe(400);
+      const body = response.body as { error: { details: { path: string }[] } };
+      expect(body.error.details[0]?.path).toBe('newPassword');
+    }
+    expect(mocks.changePassword).not.toHaveBeenCalled();
   });
 });

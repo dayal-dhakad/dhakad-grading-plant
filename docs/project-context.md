@@ -85,6 +85,7 @@ The primary users work in a local/village business environment. Optimize for lar
 - Staff provides a searchable, paginated staff table and administrator-only staff account creation.
 - Administrator staff-account creation opens in a modal rather than expanding above the table.
 - Each staff name links to a dedicated detail page containing account details, total entry counts, and that staff member's paginated entry history.
+- The staff detail page lets an administrator reset a forgotten staff password. A reset signs that staff member out on every device. Administrators cannot reset another administrator's password in the app; the owner uses the server-only `reset-password.ts` script in `PRODUCTION-RUNBOOK.md`.
 - Customers provides a searchable, filterable, paginated table. Each customer name links to a dedicated customer detail page.
 - Grading Settings lets administrators create crops, configure cleaning rates, and enable or disable crops. Adding and editing crops opens in a modal, and crop display names may use Hindi/Devanagari text.
 - Entries contains Grading and Seed Sale tabs. The grading table includes the staff member, customer, date, calculated amount, paid amount, due amount, payment mode, and status.
@@ -97,6 +98,7 @@ The primary users work in a local/village business environment. Optimize for lar
 - If an exact 10-digit mobile number has no customer match, staff can create and immediately select that customer from the grading form.
 - My Entries lists only entries created by the signed-in staff member.
 - Staff can revise their own entries with a mandatory reason and complete revision history.
+- Every signed-in user, staff or admin, can change their own password from the sidebar by confirming the current password. The change keeps the current session and signs out every other device.
 - Staff cannot manage staff accounts, browse or edit customers globally, grading settings, or all-business entry views. Their customer permission is limited to creating a customer during entry capture.
 - Staff can add expenses and view only the expenses they personally recorded. Only administrators can edit expenses or view the business-wide expense list.
 - Every expense is classified as Grading, Seeds, or Admin personal. Staff may record only Grading

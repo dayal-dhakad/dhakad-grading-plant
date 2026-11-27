@@ -40,6 +40,13 @@ export {
   type UpdateCropSettingInput,
 } from './grading-settings.js';
 export {
+  ChangePasswordSchema,
+  PasswordSchema,
+  ResetStaffPasswordSchema,
+  type ChangePasswordInput,
+  type ResetStaffPasswordInput,
+} from './password.js';
+export {
   CreateStaffSchema,
   StaffListResponseSchema,
   StaffResponseSchema,

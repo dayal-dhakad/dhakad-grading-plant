@@ -1,11 +1,17 @@
 import { Role } from '@prisma/client';
-import { CreateStaffSchema } from '@dhakad/shared';
+import { CreateStaffSchema, ResetStaffPasswordSchema } from '@dhakad/shared';
 import { Router } from 'express';
 import type { z } from 'zod';
 import { requireAuth, requireRole } from '../auth/auth.middleware.js';
 import { AppError } from '../../shared/errors/app-error.js';
 import { StaffIdParamsSchema, StaffListQuerySchema, StaffStatusSchema } from './staff.schemas.js';
-import { createStaff, getStaff, listStaff, setStaffStatus } from './staff.service.js';
+import {
+  createStaff,
+  getStaff,
+  listStaff,
+  resetStaffPassword,
+  setStaffStatus,
+} from './staff.service.js';
 const parse = <T>(schema: z.ZodType<T>, value: unknown): T => {
   const result = schema.safeParse(value);
   if (!result.success)
@@ -46,6 +52,15 @@ staffRouter.patch('/:id/status', async (request, response, next) => {
     response.json({
       staff: await setStaffStatus(id, parse(StaffStatusSchema, request.body).isActive),
     });
+  } catch (error) {
+    next(error);
+  }
+});
+staffRouter.post('/:id/password', async (request, response, next) => {
+  try {
+    const { id } = parse(StaffIdParamsSchema, request.params);
+    await resetStaffPassword(id, parse(ResetStaffPasswordSchema, request.body).newPassword);
+    response.status(204).send();
   } catch (error) {
     next(error);
   }

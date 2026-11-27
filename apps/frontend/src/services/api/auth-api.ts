@@ -1,4 +1,4 @@
-import { IndianMobileSchema } from '@dhakad/shared';
+import { ChangePasswordSchema, IndianMobileSchema, type ChangePasswordInput } from '@dhakad/shared';
 import { z } from 'zod';
 import { baseApi } from './base-api';
 
@@ -48,6 +48,13 @@ export const authApi = baseApi.injectEndpoints({
         }
       },
     }),
+    changePassword: builder.mutation<void, ChangePasswordInput>({
+      query: (body) => ({
+        url: '/auth/change-password',
+        method: 'POST',
+        body: ChangePasswordSchema.parse(body),
+      }),
+    }),
     logout: builder.mutation<void, void>({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
       async onQueryStarted(_input, { dispatch, queryFulfilled }) {
@@ -61,4 +68,9 @@ export const authApi = baseApi.injectEndpoints({
     }),
   }),
 });
-export const { useGetCurrentUserQuery, useLoginMutation, useLogoutMutation } = authApi;
+export const {
+  useChangePasswordMutation,
+  useGetCurrentUserQuery,
+  useLoginMutation,
+  useLogoutMutation,
+} = authApi;

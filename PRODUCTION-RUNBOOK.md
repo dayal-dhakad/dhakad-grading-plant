@@ -690,7 +690,41 @@ approved account workflow, then configure staff, payment accounts, grading rates
 opening stock as required. Create opening stock through the stock workflow so its history remains
 auditable; do not insert stock balances directly into PostgreSQL.
 
-## 9. Build the Windows desktop application
+## 9. Reset a forgotten password
+
+Use this when the owner or a staff member cannot sign in. It changes only that user's password and
+signs them out of every device; no business data is changed. Run it on the VPS after the release
+containing `apps/backend/prisma/reset-password.ts` is deployed.
+
+Enter the values interactively so the password is not stored in shell history:
+
+```sh
+cd /home/ubuntu/apps/dhakad-grading-plant
+read -r -p 'Mobile number of the account (10 digits): ' RESET_USER_MOBILE
+read -r -s -p 'New password (at least 8 characters): ' RESET_USER_PASSWORD
+printf '\n'
+export RESET_USER_MOBILE RESET_USER_PASSWORD
+```
+
+Reset the password through the migration image:
+
+```sh
+docker compose --env-file .env.production -f compose.production.yml run --rm \
+  -e RESET_USER_MOBILE \
+  -e RESET_USER_PASSWORD \
+  migrate ./node_modules/.bin/tsx apps/backend/prisma/reset-password.ts
+```
+
+Remove the values from the current shell immediately afterward:
+
+```sh
+unset RESET_USER_MOBILE RESET_USER_PASSWORD
+```
+
+The command prints `Password reset for admin <mobile>; N session(s) signed out`. It refuses an
+unknown mobile number. If it warns that the user is deactivated, reactivate them before they sign in.
+
+## 10. Build the Windows desktop application
 
 The Electron application is a thin, secure shell for `https://app.rcpexim.com`. It requires an
 internet connection and always uses the currently deployed web application and backend. It does not

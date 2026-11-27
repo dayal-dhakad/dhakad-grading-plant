@@ -1,6 +1,12 @@
-import { useEffect, useState, type PropsWithChildren, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type PropsWithChildren, type ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { useGetCurrentUserQuery, useLogoutMutation } from '@/services/api/auth-api';
+import {
+  useChangePasswordMutation,
+  useGetCurrentUserQuery,
+  useLogoutMutation,
+} from '@/services/api/auth-api';
+import { PasswordDialog } from './account/PasswordDialog';
+import { SuccessToast } from './feedback/SuccessToast';
 import { BrandMark } from './BrandMark';
 
 const adminItems = [
@@ -113,6 +119,10 @@ export const AppShell = ({ children }: PropsWithChildren) => {
   }, [collapsed]);
   const { data: user } = useGetCurrentUserQuery();
   const [logout, { isLoading }] = useLogoutMutation();
+  const [changePassword, changePasswordState] = useChangePasswordMutation();
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [toast, setToast] = useState('');
+  const closeToast = useCallback(() => setToast(''), []);
   const items = user?.role === 'ADMIN' ? adminItems : staffItems;
   const nav = (isCollapsed = false) => (
     <>
@@ -148,7 +158,30 @@ export const AppShell = ({ children }: PropsWithChildren) => {
           ),
         )}
       </nav>
-      <div className="border-t border-stone-200 p-3">
+      <div className="space-y-2 border-t border-stone-200 p-3">
+        <button
+          type="button"
+          className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2.5 font-bold text-stone-700 transition hover:border-brand-300 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 ${isCollapsed ? 'px-2' : ''}`}
+          onClick={() => {
+            setOpen(false);
+            setShowChangePassword(true);
+          }}
+          title={isCollapsed ? 'Change password' : undefined}
+          aria-label="Change password"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-5 shrink-0"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 018 0v3" />
+          </svg>
+          {!isCollapsed && 'Change password'}
+        </button>
         <button
           className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 font-bold text-red-700 transition hover:border-red-300 hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60 ${isCollapsed ? 'px-2' : ''}`}
           disabled={isLoading}
@@ -254,6 +287,22 @@ export const AppShell = ({ children }: PropsWithChildren) => {
         </header>
         <main className="p-4 sm:p-5 lg:p-6">{children}</main>
       </div>
+      {showChangePassword && (
+        <PasswordDialog
+          title="Change your password"
+          description="Enter your current password, then choose a new one. You will stay signed in here and be signed out on other devices."
+          requireCurrent
+          submitLabel="Change password"
+          isLoading={changePasswordState.isLoading}
+          onCancel={() => setShowChangePassword(false)}
+          onSubmit={async (values) => {
+            await changePassword(values).unwrap();
+            setShowChangePassword(false);
+            setToast('Password changed');
+          }}
+        />
+      )}
+      <SuccessToast message={toast} onClose={closeToast} />
     </div>
   );
 };
