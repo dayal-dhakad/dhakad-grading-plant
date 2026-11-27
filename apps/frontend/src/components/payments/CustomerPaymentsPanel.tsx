@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { ApiErrorResponseSchema } from '@/services/api/auth-api';
 import { useCreatePaymentMutation, useGetCustomerLedgerQuery } from '@/services/api/payment-api';
 import { MoneyInput } from '@/components/form/MoneyInput';
 import { TablePagination } from '../table/TablePagination';
@@ -29,8 +30,13 @@ export const CustomerPaymentsPanel = ({ customerId }: { customerId: string }) =>
       setMessage(
         `Receipt RCPT-${String(payment.receiptNumber).padStart(6, '0')} recorded${Number(payment.waivedAmount) > 0 ? `; ₹${payment.waivedAmount} waived` : ''}`,
       );
-    } catch {
-      setMessage('Unable to record payment. Amount cannot exceed the current due.');
+    } catch (error) {
+      const parsed = ApiErrorResponseSchema.safeParse(error);
+      setMessage(
+        parsed.success
+          ? (parsed.data.data.error.details?.[0]?.message ?? parsed.data.data.error.message)
+          : 'Unable to record payment. Please try again.',
+      );
     }
   };
   const remainder = Number(ledger?.balance ?? 0) - Number(amount || 0);

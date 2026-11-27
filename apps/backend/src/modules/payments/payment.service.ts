@@ -86,10 +86,17 @@ export const createPayment = async (input: CreatePaymentInput, userId: string) =
           (sum, item) => sum.plus(item.amount).plus(item.waivedAmount),
           new Prisma.Decimal(0),
         );
-        const outstanding = entry.calculatedAmount.minus(entry.paidAmount).minus(allocated);
+        const outstanding = entry.calculatedAmount
+          .minus(entry.paidAmount)
+          .minus(entry.waivedAmount)
+          .minus(allocated);
         if (outstanding.lte(0)) continue;
-        const allocation = Prisma.Decimal.min(remaining, outstanding);
-        const waiverAllocation = Prisma.Decimal.min(waiverRemaining, outstanding.minus(allocation));
+        const allocation = Prisma.Decimal.max(0, Prisma.Decimal.min(remaining, outstanding));
+        const waiverAllocation = Prisma.Decimal.max(
+          0,
+          Prisma.Decimal.min(waiverRemaining, outstanding.minus(allocation)),
+        );
+        if (allocation.lte(0) && waiverAllocation.lte(0)) continue;
         await transaction.paymentAllocation.create({
           data: {
             paymentId: payment.id,
