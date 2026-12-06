@@ -29,6 +29,8 @@ const schema = z.object({
   FAST2SMS_GRADING_TEMPLATE_LANGUAGE: z.string().min(2).default('hi'),
   FAST2SMS_SEED_TEMPLATE_LANGUAGE: z.string().min(2).default('en'),
   FAST2SMS_DUE_REMINDER_TEMPLATE_LANGUAGE: z.string().min(2).default('hi'),
+  FAST2SMS_PAYMENT_TEMPLATE_NAME: z.string().default('payment_received_message'),
+  FAST2SMS_PAYMENT_TEMPLATE_LANGUAGE: z.string().min(2).default('hi'),
   SEED_GST_RATE_PERCENT: z.coerce.number().min(0).max(100).default(5),
 });
 const result = schema.safeParse(process.env);

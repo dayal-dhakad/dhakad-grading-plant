@@ -447,6 +447,8 @@ FAST2SMS_SEED_TEMPLATE_LANGUAGE=en
 FAST2SMS_DUE_REMINDER_TEMPLATE_NAME=payment_due_reminder_final
 FAST2SMS_DUE_REMINDER_TEMPLATE_LANGUAGE=hi
 FAST2SMS_DUE_REMINDER_HEADER_IMAGE_URL=https://app.rcpexim.com/icons/reminder.jpeg
+FAST2SMS_PAYMENT_TEMPLATE_NAME=payment_received_message
+FAST2SMS_PAYMENT_TEMPLATE_LANGUAGE=hi
 ```
 
 The connected sender for that Phone Number ID is `+91 99819 80308`. Fast2SMS Cloud API requests

@@ -37,10 +37,36 @@ export const getFast2SmsWalletBalance = async () => {
   };
 };
 
-const variableOrder: Partial<Record<string, string[]>> = {
-  GRADING_CREATED: ['name', 'crop', 'weight', 'number', 'amount', 'paid', 'due', 'receiptUrl'],
-  SEED_BILL_CREATED: ['name', 'number', 'amount', 'paid', 'due', 'receiptUrl'],
-  DUE_REMINDER: ['name', 'amount'],
+type Fast2SmsTemplate = {
+  name: string;
+  language: string;
+  variables: string[];
+  /** Meta named-variable templates must send each body value with its parameter_name. */
+  parameterNames?: string[];
+};
+
+const templates: Partial<Record<string, Fast2SmsTemplate>> = {
+  GRADING_CREATED: {
+    name: env.FAST2SMS_GRADING_TEMPLATE_NAME,
+    language: env.FAST2SMS_GRADING_TEMPLATE_LANGUAGE,
+    variables: ['name', 'crop', 'weight', 'number', 'amount', 'paid', 'due', 'receiptUrl'],
+  },
+  SEED_BILL_CREATED: {
+    name: env.FAST2SMS_SEED_TEMPLATE_NAME,
+    language: env.FAST2SMS_SEED_TEMPLATE_LANGUAGE,
+    variables: ['name', 'number', 'amount', 'paid', 'due', 'receiptUrl'],
+  },
+  DUE_REMINDER: {
+    name: env.FAST2SMS_DUE_REMINDER_TEMPLATE_NAME,
+    language: env.FAST2SMS_DUE_REMINDER_TEMPLATE_LANGUAGE,
+    variables: ['name', 'amount'],
+  },
+  PAYMENT_RECEIVED: {
+    name: env.FAST2SMS_PAYMENT_TEMPLATE_NAME,
+    language: env.FAST2SMS_PAYMENT_TEMPLATE_LANGUAGE,
+    variables: ['name', 'number', 'date', 'amount', 'balance'],
+    parameterNames: ['customer_name', 'receipt_number', 'date', 'paid_amount', 'remaining_amount'],
+  },
 };
 
 export const sendFast2SmsWhatsApp = async (input: {
@@ -50,20 +76,8 @@ export const sendFast2SmsWhatsApp = async (input: {
 }) => {
   if (!env.FAST2SMS_API_KEY || !env.FAST2SMS_PHONE_NUMBER_ID)
     throw new Error('Fast2SMS WhatsApp is not configured');
-  const order = variableOrder[input.eventType];
-  if (!order) throw new Error(`No Fast2SMS template configured for ${input.eventType}`);
-  const templateName =
-    input.eventType === 'GRADING_CREATED'
-      ? env.FAST2SMS_GRADING_TEMPLATE_NAME
-      : input.eventType === 'SEED_BILL_CREATED'
-        ? env.FAST2SMS_SEED_TEMPLATE_NAME
-        : env.FAST2SMS_DUE_REMINDER_TEMPLATE_NAME;
-  const templateLanguage =
-    input.eventType === 'GRADING_CREATED'
-      ? env.FAST2SMS_GRADING_TEMPLATE_LANGUAGE
-      : input.eventType === 'SEED_BILL_CREATED'
-        ? env.FAST2SMS_SEED_TEMPLATE_LANGUAGE
-        : env.FAST2SMS_DUE_REMINDER_TEMPLATE_LANGUAGE;
+  const template = templates[input.eventType];
+  if (!template) throw new Error(`No Fast2SMS template configured for ${input.eventType}`);
   if (input.eventType === 'DUE_REMINDER' && !env.FAST2SMS_DUE_REMINDER_HEADER_IMAGE_URL)
     throw new Error('Fast2SMS due-reminder header image is not configured');
   const components = [
@@ -82,7 +96,11 @@ export const sendFast2SmsWhatsApp = async (input: {
       : []),
     {
       type: 'body',
-      parameters: order.map((key) => ({ type: 'text', text: input.variables[key] ?? '' })),
+      parameters: template.variables.map((key, index) => ({
+        type: 'text',
+        ...(template.parameterNames ? { parameter_name: template.parameterNames[index] } : {}),
+        text: input.variables[key] ?? '',
+      })),
     },
   ];
   const response = await fetch(
@@ -100,8 +118,8 @@ export const sendFast2SmsWhatsApp = async (input: {
         to: input.recipient,
         type: 'template',
         template: {
-          name: templateName,
-          language: { code: templateLanguage },
+          name: template.name,
+          language: { code: template.language },
           components,
         },
       }),

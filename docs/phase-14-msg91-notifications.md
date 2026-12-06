@@ -77,6 +77,9 @@ balance and remaining-message count. Wallet lookup failures are isolated from th
 - `FAST2SMS_DUE_REMINDER_TEMPLATE_NAME=payment_due_reminder_final`
 - `FAST2SMS_DUE_REMINDER_TEMPLATE_LANGUAGE=hi`
 - `FAST2SMS_DUE_REMINDER_HEADER_IMAGE_URL=https://app.rcpexim.com/icons/reminder.jpeg`
+- `FAST2SMS_PAYMENT_TEMPLATE_NAME=payment_received_message` (named body variables
+  `customer_name`, `receipt_number`, `date`, `paid_amount`, `remaining_amount`)
+- `FAST2SMS_PAYMENT_TEMPLATE_LANGUAGE=hi`
 
 Secrets belong only in `apps/backend/.env`. The example environment files contain blank
 placeholders.

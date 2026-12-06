@@ -137,6 +137,12 @@ export const createPayment = async (input: CreatePaymentInput, userId: string) =
         variables: {
           name: customer.name,
           number: `RCPT-${String(payment.receiptNumber).padStart(6, '0')}`,
+          date: payment.createdAt.toLocaleDateString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          }),
           amount: amount.toFixed(2),
           balance: Prisma.Decimal.max(0, remainder.minus(waivedAmount)).toFixed(2),
         },
